@@ -24,9 +24,7 @@ module ApplicationControllerConcern
   end
 
   def set_session_cookie(session)
-    cookie_domain = [ "", "analytics." ].map do |subdomain|
-      subdomain + Rails.application.routes.default_url_options[:host]
-    end
+    cookie_domain = [ Rails.application.routes.default_url_options[:host] ]
     cookies.signed.permanent[:session_token] =
       { value: session.id, httponly: true, domain: cookie_domain }
   end
