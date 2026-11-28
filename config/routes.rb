@@ -30,8 +30,6 @@ Rails.application.routes.draw do
 
     resources :members
 
-    resources :analytics, only: [ :index ]
-
     resources :pages, only: [ :index, :show, :new, :create ]
     namespace :pages do
       scope ":page_id" do
@@ -42,8 +40,6 @@ Rails.application.routes.draw do
           end
         end
         resources :categories
-
-        resources :analytics, only: [ :index ]
 
         resource :settings, only: [ :show ]
         namespace :settings do
@@ -156,7 +152,6 @@ Rails.application.routes.draw do
                         namespace :api do
                           namespace :internal do
                             get "domain/verify", to: "domains#verify"
-                            get "analytics/user", to: "analytics#show_user"
                           end
                         end
                       end

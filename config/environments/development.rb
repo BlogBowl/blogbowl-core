@@ -83,6 +83,5 @@ Rails.application.configure do
   config.asset_host = "https://blogbowl.test"
 
   config.force_ssl = true
-  config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/api/internal/domain/verify" ||
-    request.path == "/api/internal/analytics/user" } } }
+  config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/api/internal/domain/verify" } } }
 end

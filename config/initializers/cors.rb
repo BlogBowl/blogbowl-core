@@ -12,15 +12,5 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
       origins "http://editor.blogbowl.test"
       resource "/api/internal/*", headers: :any, methods: [ :get, :post, :put, :delete, :patch ], credentials: true
     end
-
-    allow do
-      origins "https://analytics.blogbowl.test"
-      resource "/api/internal/*", headers: :any, methods: [ :get, :post, :put, :delete, :patch ], credentials: true
-    end
-  end
-
-  allow do
-    origins "https://analytics.blogbowl.io"
-    resource "/api/internal/*", headers: :any, methods: [ :get, :post, :put, :delete, :patch ], credentials: true
   end
 end

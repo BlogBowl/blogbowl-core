@@ -240,22 +240,33 @@ Notes:
 
 ### Testing
 
-Tests are run from the **parent application**:
+This engine has no test suite of its own. Its tests live in the open-source **BlogBowl** app's `test/` directory, so run them from a BlogBowl checkout with the submodule pointed at the core commit under test. Run them before pushing any core change. If this core checkout is a submodule of blogbowl-cloud, run the cloud suite too (see blogbowl-cloud's `CLAUDE.md`).
 
 ```bash
-# From parent directory: ../BlogBowl
+cd ../BlogBowl      # from a sibling clone; from blogbowl-cloud/submodules/core use ../../../BlogBowl
+ORIG=$(git -C submodules/core rev-parse HEAD)
+git -C submodules/core fetch <path-or-remote-of-this-repo> <branch>
+git -C submodules/core checkout <core-commit-sha>
 
-# Run all tests (includes engine tests)
-bin/rails test
+docker compose -f docker-compose.test.yaml up -d --wait      # Postgres 5434, Redis 6381
+bun install --frozen-lockfile --cwd submodules/core/lib/tiptap   # TipTap converter deps (once)
 
-# Run core engine tests only
-rake test:core_engine
+# Same env as BlogBowl CI (.github/workflows/ci.yml). Without these,
+# ~45 tests fail with Unauthorized / "Domain is invalid" / Redis errors.
+export RAILS_ENV=test DB_USERNAME=test DB_PASSWORD=test DB_HOST=localhost DB_PORT=5434 \
+  REDIS_URL=redis://localhost:6381/0 FRONTEND_URL=http://localhost:3000 PAGES_BASE_DOMAIN=example.com \
+  SECRET_KEY_BASE=replace_with_lengthy_secure_hex POSTMARK_ACCOUNT_TOKEN=test-account-token \
+  POSTMARK_X_API_KEY=test PGHOST=localhost PGUSER=test PGPASSWORD=test
+bin/rails db:drop db:create db:schema:load
+bin/rails test                                   # ~353 tests, expect 0 failures
+bin/rails test test/models/post_test.rb:10       # single test
 
-# Run specific engine test
-bin/rails test submodules/core/test/models/post_test.rb
+git -C submodules/core checkout "$ORIG"          # restore BlogBowl's submodule
 ```
 
-Test database configuration is managed by the parent app.
+Gotchas:
+- If a failure appears, rerun the suite on core `main` with the same `--seed` to check whether it is new. Assertion counts vary with the seed.
+- Another repo's test containers on ports 5434/6381 (e.g. blogbowl-cloud) must be stopped first. If Redis still refuses connections on 6381, the container was created without its port; recreate it with `docker compose -f docker-compose.test.yaml up -d --force-recreate redis-test`.
 
 ## Important Technical Notes
 
